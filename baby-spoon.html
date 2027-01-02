@@ -101,7 +101,7 @@ dialog::backdrop{background:rgba(45,58,74,.55)}
 @media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr);gap:18px}.trust{grid-template-columns:repeat(4,1fr)}.steps ol{grid-template-columns:repeat(3,1fr)}.hero{padding-top:44px}.card h3{font-size:17px}}
 @media(min-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-.pic img{cursor:zoom-in}.thumbs img{cursor:pointer;transition:transform .15s}.thumbs img:active{transform:scale(.96)}#lb{position:fixed;inset:0;background:rgba(20,16,30,.92);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}#lb.on{display:flex}#lb img{max-width:100%;max-height:100%;border-radius:14px;background:#fff}#lb button{position:absolute;top:14px;inset-inline-end:14px;font-size:28px;line-height:1;width:44px;height:44px;border-radius:50%;border:0;background:#fff;cursor:pointer}</style>
+.pic img{cursor:zoom-in;touch-action:pan-y}.thumbs img{cursor:pointer;transition:transform .15s}.thumbs img:active{transform:scale(.96)}#lb{position:fixed;inset:0;background:rgba(20,16,30,.92);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}#lb.on{display:flex}#lb img{max-width:100%;max-height:100%;border-radius:14px;background:#fff}#lb button{position:absolute;top:14px;inset-inline-end:14px;font-size:28px;line-height:1;width:44px;height:44px;border-radius:50%;border:0;background:#fff;cursor:pointer}</style>
 <style>
 .crumb{font-size:13.5px;color:var(--mute);padding:14px 0 4px}.crumb a{color:var(--mint-d);font-weight:600}
 .pd{display:grid;gap:18px;padding:8px 0 10px}
@@ -193,11 +193,17 @@ h2.rel{font-size:22px;font-weight:800;margin:30px 0 12px}
 </script>
 <div id="lb" role="dialog" aria-label="عرض الصورة"><button type="button" aria-label="إغلاق">×</button><img alt=""></div>
 <script>
-(function(){var m=document.querySelector('.pic img'),T=document.querySelectorAll('.thumbs img'),lb=document.getElementById('lb');if(!m)return;
-T.forEach(function(t){t.addEventListener('click',function(){var a=m.getAttribute('src'),al=m.alt;m.src=t.getAttribute('src').replace('/400/','/');m.alt=t.alt;t.src=a.replace('images/','images/400/');t.alt=al;});});
-var li=lb.querySelector('img');function close(){lb.classList.remove('on');}
-m.addEventListener('click',function(){li.src=m.src;li.alt=m.alt;lb.classList.add('on');});
-lb.addEventListener('click',close);document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});})();
+(function(){var m=document.querySelector('.pic img'),box=document.querySelector('.thumbs'),lb=document.getElementById('lb');if(!m||!box)return;
+var L=[{s:m.getAttribute('src'),a:m.alt}];box.querySelectorAll('img').forEach(function(t){L.push({s:t.getAttribute('src').replace('/400/','/'),a:t.alt});});
+var i=0,li=lb.querySelector('img');box.innerHTML='';box.style.gridTemplateColumns='repeat('+L.length+',1fr)';
+var th=L.map(function(o,k){var t=document.createElement('img');t.src=o.s.replace('images/','images/400/');t.alt=o.a;t.width=400;t.height=400;t.loading='lazy';t.addEventListener('click',function(){go(k);});box.appendChild(t);return t;});
+function go(k){i=(k+L.length)%L.length;m.src=L[i].s;m.alt=L[i].a;li.src=L[i].s;li.alt=L[i].a;th.forEach(function(t,j){t.style.outline=j===i?'3px solid #E58FB0':'none';t.style.outlineOffset='-3px';t.style.opacity=j===i?1:.75;});}
+function swipe(el){var x0=null;el.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;},{passive:true});el.addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>40){go(i+(d<0?1:-1));e.preventDefault();}});}
+swipe(m);swipe(lb);go(0);
+function close(){lb.classList.remove('on');}
+m.addEventListener('click',function(){li.src=L[i].s;li.alt=L[i].a;lb.classList.add('on');});
+lb.addEventListener('click',function(e){if(e.target===lb||e.target.tagName==='BUTTON')close();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close();if(e.key==='ArrowLeft')go(i+1);if(e.key==='ArrowRight')go(i-1);});})();
 </script>
 </body>
 </html>
